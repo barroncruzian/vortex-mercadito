@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Casos de pedidos{% endblock %}
+{% block content %}
+<h1>Casos que requieren revisión</h1>
+{% for c in casos %}
+<div class="panel venta">
+  <p><strong>Pedido #{{ c['oid'] }}</strong> · {{ c['titulo'] }} × {{ c['cantidad'] }} —
+     <span class="precio">${{ '%.2f'|format(c['monto_pagado']) }} MXN</span></p>
+  <p><small>{{ c['creado'] }} · Comprador: {{ c['comprador'] }} · Vendedor: {{ c['vendedor'] }}</small></p>
+  {% if c['guia'] %}<p><small>🚚 Guía: {{ c['guia'] }}</small></p>{% endif %}
+  {% if c['motivo_disputa'] %}<p>⚠️ <strong>Motivo:</strong> {{ c['motivo_disputa'] }}</p>{% endif %}
+  <form method="post" action="{{ url_for('admin_resolver', oid=c['oid']) }}" style="display:inline"
+        onsubmit="return confirm('¿Cerrar el caso como entrega confirmada?')">
+    <input type="hidden" name="decision" value="liberar"><button>Cerrar como entrega confirmada</button></form>
+  <form method="post" action="{{ url_for('admin_resolver', oid=c['oid']) }}" style="display:inline"
+        onsubmit="return confirm('¿Enviar un reembolso real a la tarjeta original?')">
+    <input type="hidden" name="decision" value="reembolsar"><button class="peligro">Reembolsar a la tarjeta</button></form>
+</div>
+{% else %}<p>No hay casos abiertos.</p>{% endfor %}
+{% endblock %}

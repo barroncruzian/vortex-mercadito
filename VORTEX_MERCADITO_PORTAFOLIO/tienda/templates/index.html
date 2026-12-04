@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Mercadito · Productos{% endblock %}
+{% block content %}
+<section class="catalog-intro">
+  <div>
+    <p class="eyebrow">DESCUBRE ALGO NUEVO</p>
+    <h1>Productos para ti</h1>
+    <p class="intro-copy">Explora artículos publicados y administrados por vendedores desde VORTEX.</p>
+  </div>
+</section>
+
+<div class="filtros">
+  <a class="chip {{ '' if cat else 'activo' }}" href="{{ url_for('index', q=q) }}">Todas</a>
+  {% for c in categorias %}
+    <a class="chip {{ 'activo' if c == cat else '' }}" href="{{ url_for('index', q=q, categoria=c) }}">{{ c }}</a>
+  {% endfor %}
+</div>
+
+{% if q %}<p class="resultados">Resultados para «{{ q }}»: {{ productos|length }}</p>{% endif %}
+
+<div class="product-grid">
+  {% for p in productos %}
+    <article class="product-card">
+      <a class="product-card-link" href="{{ url_for('producto', pid=p['id']) }}">
+        <div class="product-photo">
+          {% if p['foto'] %}
+            <img src="{{ url_for('static', filename='uploads/' + p['foto']) }}" alt="{{ p['titulo'] }}" loading="lazy">
+          {% else %}
+            <div class="sinfoto"><span>📦</span><small>Sin foto</small></div>
+          {% endif %}
+        </div>
+        <div class="product-info">
+          <span class="product-category">{{ p['categoria'] }}</span>
+          <h2>{{ p['titulo'] }}</h2>
+          {% set estrellas = (p['promedio_calificacion'] or 0)|round(0, 'floor')|int %}
+          <div class="rating-line" aria-label="Calificación del producto">
+            {% if p['total_calificaciones'] %}
+              <span class="stars">{{ '★' * estrellas }}{{ '☆' * (5 - estrellas) }}</span>
+              <span class="rating-number">{{ '%.1f'|format(p['promedio_calificacion']) }}</span>
+              <span class="rating-count">({{ p['total_calificaciones'] }})</span>
+            {% else %}
+              <span class="no-rating">Aún sin calificaciones</span>
+            {% endif %}
+          </div>
+          <p class="precio">${{ '%.2f'|format(p['precio']) }} MXN</p>
+          <small class="stock-label">Disponibles: {{ p['stock'] }}</small>
+        </div>
+      </a>
+    </article>
+  {% else %}
+    <div class="empty-state">
+      <span>🛍️</span>
+      <h2>No hay productos a la venta</h2>
+      <p>Prueba otra búsqueda o vuelve más tarde.</p>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

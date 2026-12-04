@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b5cab">
+  <title>{% block title %}Mercadito{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="page-shell">
+  <header class="site-header">
+    <div class="masthead">
+      <a class="logo" href="{{ url_for('index') }}">🛒 Mercadito</a>
+      <p>Compra productos publicados por vendedores en VORTEX.</p>
+    </div>
+    <div class="header-tools">
+      <form class="buscador" action="{{ url_for('index') }}">
+        <input name="q" value="{{ request.args.get('q', '') }}" placeholder="Buscar productos..." aria-label="Buscar productos">
+        <button type="submit">Buscar</button>
+      </form>
+      <nav aria-label="Navegación principal">
+        <a href="{{ url_for('carrito') }}">🛍 Carrito ({{ carrito_n }})</a>
+        {% if g.user %}
+          {% if g.user['es_admin'] %}<a href="{{ url_for('admin_disputas') }}">Disputas</a>{% endif %}
+          <a href="{{ url_for('mis_compras') }}">Mis compras</a>
+          <a href="{{ url_for('logout') }}">Salir ({{ g.user['nombre'] }})</a>
+        {% else %}
+          <a href="{{ url_for('login') }}">Entrar</a>
+          <a href="{{ url_for('registro') }}">Registrarse</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+  <main>
+    {% for m in get_flashed_messages() %}<div class="aviso">{{ m }}</div>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer">Mercadito · Tienda para compradores</footer>
+</div>
+</body>
+</html>

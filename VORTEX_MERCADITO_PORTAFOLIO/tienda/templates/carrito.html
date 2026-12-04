@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Carrito{% endblock %}
+{% block content %}
+<h1>🛍 Carrito</h1>
+{% for i in items %}
+{% set p = i['p'] %}
+<div class="fila">
+  {% if p['foto'] %}<img src="{{ url_for('static', filename='uploads/' + p['foto']) }}" alt="">
+  {% else %}<div class="sinfoto mini">Sin foto</div>{% endif %}
+  <div class="grow">
+    <a href="{{ url_for('producto', pid=p['id']) }}">{{ p['titulo'] }}</a><br>
+    <small>${{ '%.2f'|format(p['precio']) }} MXN c/u · Disponibles: {{ p['stock'] }}</small>
+    {% if not i['disponible'] %}<br><small class="neg">Agotado</small>{% endif %}
+  </div>
+  {% if i['disponible'] %}
+  <form class="acciones" method="post" action="{{ url_for('carrito_cantidad', pid=p['id']) }}">
+    <input class="cant" type="number" name="cantidad" value="{{ i['cantidad'] }}" min="1" max="{{ p['stock'] }}">
+    <button class="btn secundario">Cambiar</button>
+  </form>
+  <span class="precio">${{ '%.2f'|format(i['subtotal']) }} MXN</span>
+  {% endif %}
+  <form method="post" action="{{ url_for('carrito_quitar', pid=p['id']) }}"><button class="btn peligro">Quitar</button></form>
+</div>
+{% else %}
+<p>Tu carrito está vacío. <a href="{{ url_for('index') }}">Ver productos</a></p>
+{% endfor %}
+
+{% if items %}
+<div class="panel">
+  <p>Total: <span class="precio grande">${{ '%.2f'|format(total) }} MXN</span></p>
+</div>
+{% if total > 0 %}
+  {% if g.user %}
+  <form class="formulario ancho" method="post" action="{{ url_for('checkout') }}">
+    <h3>💳 Pagar con tarjeta</h3>
+    <p>Acepta tarjetas de crédito y débito. El pago se completa en una página segura; Mercadito no ve ni guarda el número de tu tarjeta.</p>
+    <div class="payment-brands" aria-label="Tarjetas admitidas">
+      <strong>VISA</strong><strong>Mastercard</strong><strong>American Express</strong>
+    </div>
+    <h3>Datos de envío</h3>
+    <small>El vendedor verá estos datos para poder enviarte el producto.</small>
+    <input name="nombre" placeholder="Nombre de quien recibe" maxlength="100" value="{{ envio.get('nombre') or g.user['nombre'] }}" required>
+    <input name="telefono" placeholder="Teléfono" maxlength="20" value="{{ envio.get('telefono', '') }}" required>
+    <input name="direccion" placeholder="Dirección (calle, número, colonia)" maxlength="200" value="{{ envio.get('direccion', '') }}" required>
+    <input name="ciudad" placeholder="Ciudad / Estado / C.P." maxlength="100" value="{{ envio.get('ciudad', '') }}" required>
+    <textarea name="notas" rows="2" maxlength="300" placeholder="Notas para el vendedor (opcional)">{{ envio.get('notas', '') }}</textarea>
+    <button class="btn" type="submit">Continuar al pago seguro · ${{ '%.2f'|format(total) }} MXN</button>
+  </form>
+  {% else %}
+    <p><a class="btn" href="{{ url_for('login', next='/carrito') }}">Inicia sesión para pagar</a></p>
+  {% endif %}
+{% endif %}
+{% endif %}
+{% endblock %}

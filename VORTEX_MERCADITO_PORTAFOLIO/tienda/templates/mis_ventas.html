@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Mis ventas</h1>
+<div class="aviso">El cobro con tarjeta llega a la cuenta Stripe del comercio. Mercadito no transfiere automáticamente ese dinero a cada vendedor: el administrador debe gestionar la liquidación con los vendedores fuera de la tienda. Envía dentro de {{ DIAS_ENVIO }} días. Después del envío, el comprador tiene {{ DIAS_CONFIRMAR }} días para confirmar o abrir una disputa.</div>
+{% for v in ventas %}
+<div class="panel venta">
+  <p><strong>{{ v['titulo'] }}</strong> × {{ v['cantidad'] }} —
+     <span class="precio">${{ '%.2f'|format(v['pagado']) }} MXN</span></p>
+  <p><span class="estado {{ v['estado'] }}">{{ ESTADOS.get(v['estado'], v['estado']) }}</span></p>
+  <p><small>{{ v['creado'] }} · ID {{ v['tx'][:12] }}{{ '…' if v['tx'] else '' }}</small></p>
+  <p>👤 <strong>Comprador:</strong> {{ v['comprador'] }} ({{ v['comprador_email'] }})</p>
+  {% if v['env_direccion'] %}
+  <p>📦 <strong>Enviar a:</strong> {{ v['env_nombre'] }}<br>
+     {{ v['env_direccion'] }}, {{ v['env_ciudad'] }}<br>
+     📞 {{ v['env_telefono'] }}</p>
+  {% if v['env_notas'] %}<p>📝 {{ v['env_notas'] }}</p>{% endif %}
+  {% else %}
+  <p><small>Venta anterior: sin datos de envío.</small></p>
+  {% endif %}
+  {% if v['guia'] %}<p><small>🚚 Guía: {{ v['guia'] }}</small></p>{% endif %}
+  {% if v['estado'] == 'disputa' %}<p><small>⚠️ Motivo del comprador: {{ v['motivo_disputa'] }}</small></p>{% endif %}
+
+  {% if v['estado'] == 'pagado' %}
+  <form class="inline-disputa" method="post" action="{{ url_for('pedido_enviar', oid=v['oid']) }}">
+    <input name="guia" placeholder="Guía o seguimiento (opcional)" maxlength="100">
+    <button>📦 Marcar como enviado</button>
+  </form>
+  {% endif %}
+  {% if v['estado'] in ('pagado', 'enviado', 'disputa', 'reembolso_requerido') %}
+  <form method="post" action="{{ url_for('pedido_reembolsar', oid=v['oid']) }}" style="display:inline"
+        onsubmit="return confirm('¿Solicitar un reembolso real a la tarjeta del comprador?')">
+    <button class="peligro">↩️ Reembolsar a la tarjeta original</button></form>
+  {% endif %}
+</div>
+{% else %}<p>Aún no has vendido nada.</p>{% endfor %}
+{% endblock %}

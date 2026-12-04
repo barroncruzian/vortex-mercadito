@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<form class="formulario" method="post">
+  <h1>Crear cuenta</h1>
+  <input name="nombre" placeholder="Nombre" required>
+  <input type="email" name="email" placeholder="Correo" required>
+  <input type="password" name="password" placeholder="Contraseña (6+ caracteres)" required>
+  <div class="aviso">Esta cuenta empieza como cliente. Para vender, inicia sesión en VORTEX, entra a Vendedores y solicita autorización al administrador de tu espacio de trabajo.</div>
+  <button class="btn">Registrarme</button>
+</form>
+{% endblock %}

@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}{{ p['titulo'] }} · Mercadito{% endblock %}
+{% block content %}
+<div class="breadcrumb"><a href="{{ url_for('index') }}">Inicio</a><span>›</span>{{ p['categoria'] }}</div>
+
+<section class="detail-card">
+  <div class="detail-layout">
+    <div class="product-gallery">
+      {% for f in fotos %}
+        <img src="{{ url_for('static', filename='uploads/' + f['archivo']) }}" alt="{{ p['titulo'] }}" loading="lazy">
+      {% else %}
+        <div class="sinfoto gallery-empty"><span>📦</span><small>Este producto no tiene fotos</small></div>
+      {% endfor %}
+    </div>
+    <div class="product-summary">
+      <span class="product-category">{{ p['categoria'] }}</span>
+      <h1>{{ p['titulo'] }}</h1>
+      {% set estrellas = (p['promedio_calificacion'] or 0)|round(0, 'floor')|int %}
+      <div class="rating-line detail-rating">
+        {% if p['total_calificaciones'] %}
+          <span class="stars">{{ '★' * estrellas }}{{ '☆' * (5 - estrellas) }}</span>
+          <strong>{{ '%.1f'|format(p['promedio_calificacion']) }} de 5</strong>
+          <span class="rating-count">({{ p['total_calificaciones'] }} opiniones)</span>
+        {% else %}
+          <span class="no-rating">Aún sin calificaciones</span>
+        {% endif %}
+      </div>
+      <p class="precio precio-detalle">${{ '%.2f'|format(p['precio']) }} MXN</p>
+      <p class="seller-line">Vendido por <strong>{{ p['vendedor'] }}</strong></p>
+      <p class="description">{{ p['descripcion'] }}</p>
+      {% if not p['activo'] %}
+        <p class="estado agotado">Publicación desactivada por el vendedor</p>
+      {% elif p['stock'] <= 0 %}
+        <p class="estado agotado">Agotado</p>
+      {% elif g.user and g.user['id'] == p['vendedor_id'] %}
+        <p class="stock-label">Este es tu producto. Disponibles: {{ p['stock'] }}</p>
+      {% else %}
+        <p class="stock-label">Disponibles: <strong>{{ p['stock'] }}</strong></p>
+        <form class="acciones purchase-actions" method="post" action="{{ url_for('carrito_agregar', pid=p['id']) }}">
+          <label for="cantidad-producto">Cantidad</label>
+          <input id="cantidad-producto" class="cant" type="number" name="cantidad" value="1" min="1" max="{{ p['stock'] }}">
+          <button class="btn secundario" type="submit">Agregar al carrito</button>
+          <button class="btn" name="ahora" value="1" type="submit">Comprar ahora</button>
+        </form>
+        {% if en_carrito %}<p><a href="{{ url_for('carrito') }}">Ya tienes este producto en tu carrito</a></p>{% endif %}
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="reviews-section">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">OPINIONES DE COMPRADORES</p>
+      <h2>Calificaciones y reseñas</h2>
+    </div>
+    <div class="review-summary">
+      {% if p['total_calificaciones'] %}
+        <strong>{{ '%.1f'|format(p['promedio_calificacion']) }}/5</strong>
+        <span class="stars">{{ '★' * estrellas }}{{ '☆' * (5 - estrellas) }}</span>
+        <small>{{ p['total_calificaciones'] }} calificación(es)</small>
+      {% else %}
+        <strong>Sin reseñas</strong>
+        <small>Sé la primera persona en compartir su opinión.</small>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if pedido_calificable %}
+    <form class="review-form" method="post" action="{{ url_for('calificar_producto', pid=p['id']) }}">
+      <input type="hidden" name="pedido_id" value="{{ pedido_calificable['id'] }}">
+      <h3>¿Qué te pareció este producto?</h3>
+      <p>Solo los compradores que ya confirmaron la recepción pueden calificar.</p>
+      <label for="calificacion">Tu calificación</label>
+      <select id="calificacion" name="calificacion" required>
+        <option value="">Selecciona estrellas</option>
+        <option value="5">★★★★★ · Excelente</option>
+        <option value="4">★★★★☆ · Muy bueno</option>
+        <option value="3">★★★☆☆ · Bueno</option>
+        <option value="2">★★☆☆☆ · Regular</option>
+        <option value="1">★☆☆☆☆ · Malo</option>
+      </select>
+      <label for="comentario">Tu opinión (opcional)</label>
+      <textarea id="comentario" name="comentario" rows="3" maxlength="500" placeholder="Cuéntale a la comunidad cómo fue tu experiencia..."></textarea>
+      <button class="btn" type="submit">Publicar calificación</button>
+    </form>
+  {% elif g.user %}
+    <p class="review-hint">Puedes calificar después de recibir y confirmar un pedido de este producto.</p>
+  {% else %}
+    <p class="review-hint">Inicia sesión y completa una compra para poder dejar una calificación.</p>
+  {% endif %}
+
+  <div class="reviews-list">
+    {% for r in resenas %}
+      <article class="review-card">
+        <div class="review-card-heading">
+          <strong>{{ r['comprador'] }}</strong>
+          <span class="stars">{{ '★' * r['calificacion'] }}{{ '☆' * (5 - r['calificacion']) }}</span>
+        </div>
+        <small>{{ r['creado'] }}</small>
+        {% if r['comentario'] %}<p>{{ r['comentario'] }}</p>{% else %}<p class="muted-review">El comprador no dejó un comentario.</p>{% endif %}
+      </article>
+    {% else %}
+      <div class="empty-reviews">Todavía no hay opiniones para este producto.</div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

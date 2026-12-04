@@ -1,0 +1,29 @@
+{
+  "name": "vortex-data-base",
+  "version": "4.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "server": "node server/index.js",
+    "start": "node scripts/start.js",
+    "setup:https": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/setup-https.ps1",
+    "db:verify": "node scripts/verify-db.js"
+  },
+  "dependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^6.0.5",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "better-sqlite3": "^11.5.0"
+  },
+  "devDependencies": {},
+  "engines": {
+    "node": ">=20.19"
+  },
+  "optionalDependencies": {
+    "pdf-parse": "^1.1.1"
+  }
+}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Mis productos</h1>
+<a class="btn" href="{{ url_for('vender') }}">+ Nuevo producto</a>
+<div class="grid">
+  {% for p in productos %}
+  <div class="card">
+    <a href="{{ url_for('producto', pid=p['id']) }}">
+      {% if p['foto'] %}<img src="{{ url_for('static', filename='uploads/' + p['foto']) }}" alt="">
+      {% else %}<div class="sinfoto">Sin foto</div>{% endif %}
+    </a>
+    <div class="info">
+      <h3>{{ p['titulo'] }}</h3>
+      <p class="precio">${{ '%.2f'|format(p['precio']) }} MXN</p>
+      <p>{% if p['stock'] <= 0 %}<strong>Agotado</strong>{% else %}Disponibles: {{ p['stock'] }}{% endif %}</p>
+      <form class="acciones" method="post" action="{{ url_for('actualizar_stock', pid=p['id']) }}">
+        <input class="cant" type="number" name="stock" min="0" value="{{ p['stock'] }}">
+        <button class="btn secundario">Actualizar</button>
+      </form>
+      <form method="post" action="{{ url_for('eliminar', pid=p['id']) }}" onsubmit="return confirm('¿Eliminar?')">
+        <button class="btn peligro">Eliminar</button>
+      </form>
+    </div>
+  </div>
+  {% else %}<p>Aún no has publicado nada.</p>{% endfor %}
+</div>
+{% endblock %}

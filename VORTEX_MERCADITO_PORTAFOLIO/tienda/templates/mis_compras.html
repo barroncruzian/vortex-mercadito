@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Mis compras</h1>
+<div class="aviso">Los pagos se realizan con tarjeta en la página segura de Stripe. El pedido solo se confirma cuando Stripe notifica que el cobro fue aprobado. Si el vendedor no envía dentro de {{ DIAS_ENVIO }} días, el pedido se marca para revisión de reembolso. Después del envío tienes {{ DIAS_CONFIRMAR }} días para confirmar o abrir una disputa.</div>
+{% for c in compras %}
+<div class="panel venta">
+  <p><a href="{{ url_for('producto', pid=c['pid']) }}"><strong>{{ c['titulo'] }}</strong></a> × {{ c['cantidad'] }} —
+     <span class="precio">${{ '%.2f'|format(c['pagado']) }} MXN</span></p>
+  <p><span class="estado {{ c['estado'] }}">{{ ESTADOS.get(c['estado'], c['estado']) }}</span></p>
+  <p><small>{{ c['creado'] }} · Vendedor: {{ c['vendedor'] }} · ID {{ c['tx'][:12] }}{{ '…' if c['tx'] else '' }}</small></p>
+  {% if c['env_direccion'] %}<p><small>📦 {{ c['env_direccion'] }}, {{ c['env_ciudad'] }}</small></p>{% endif %}
+  {% if c['guia'] %}<p><small>🚚 Guía / seguimiento: {{ c['guia'] }}</small></p>{% endif %}
+  {% if c['estado'] == 'disputa' %}<p><small>Motivo de tu disputa: {{ c['motivo_disputa'] }}</small></p>{% endif %}
+
+  {% if c['estado'] == 'enviado' %}
+  <form method="post" action="{{ url_for('pedido_recibido', oid=c['oid']) }}" style="display:inline">
+    <button>✅ Confirmar que recibí mi pedido</button></form>
+  {% endif %}
+  {% if c['estado'] in ('pagado', 'enviado') %}
+  <form class="inline-disputa" method="post" action="{{ url_for('pedido_disputa', oid=c['oid']) }}">
+    <input name="motivo" placeholder="¿Qué pasó? (mín. 10 caracteres)" minlength="10" maxlength="500" required>
+    <button class="peligro">⚠️ Abrir disputa</button>
+  </form>
+  {% endif %}
+</div>
+{% else %}<p>Todavía no has comprado nada.</p>{% endfor %}
+{% endblock %}
